@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>you got da dog</title>
+    <style>
+        /* Base Styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: "Courier New", Courier, monospace;
+            overflow: hidden;
+            background: #121212;
+            color: white;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        /* Title Screen */
+        #title-screen {
+            background-image: #121212; 
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+        }
+
+        #title-screen h1 {
+            font-size: 4rem;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            margin-bottom: 10px;
+        }
+
+        .tap-prompt {
+            font-size: 1.5rem;
+            animation: blink 1.5s infinite;
+        }
+
+        /* Game Screen */
+        #game-screen {
+            background-image: url('Button.png'); /* Abstract Portal */
+        }
+
+        /* Result Overlay */
+        #result-screen {
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10;
+        }
+
+        .character-card {
+            background: #f0727d;
+            padding: 15px;
+            border-radius: 25px;
+            border: 5px solid white;
+            text-align: center;
+            
+            /* card only grows as wide as the image inside */
+            width: fit-content; 
+            min-width: 280px; 
+            max-width: 90%;  
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .character-img {
+            width: auto;
+            height: auto;
+            max-height: 60vh;
+            max-width: 100%; 
+            
+            border-radius: 15px;
+            display: block; 
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        #char-name {
+            font-size: 2.5rem; 
+            margin: 10px 0;
+        }
+
+        #char-desc {
+            font-size: 1.4rem; 
+            margin-bottom: 20px;
+        }
+
+        .rarity-star { color: gold; font-size: 1.2rem; }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            background: gold;
+            color: rgb(233, 120, 130);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* Animations */
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Title Screen -->
+    <div id="title-screen" class="screen" onclick="startGame()">
+        <h1>DOG GACHA</h1>
+        <p class="tap-prompt">CLICK TO START</p>
+    </div>
+
+    <!-- 2. Main Game Screen -->
+    <div id="game-screen" class="screen hidden" onclick="pullCharacter()"></div>
+
+    <!-- 3. Result Screen -->
+    <div id="result-screen" class="screen hidden">
+        <div class="character-card">
+            <img id="char-img" src="" class="character-img" alt="Character">
+            <h2 id="char-name">Character Name</h2>
+            <div id="char-rarity"></div>
+            <p id="char-desc">Short character description goes here.</p>
+            <button onclick="closeResult()">BACK</button>
+        </div>
+    </div>
+
+    <script>
+        // Character Data
+        const characters = [
+            {
+                name: "Skeptical Dog",
+                image: "Andrew.png",
+                description: "someone left the toilet seat up",
+                rarity: 4
+            },
+            {
+                name: "Art Dog",
+                image: "Art.png",
+                description: "Very Demure, Very Artsy, Very Mindful",
+                rarity: 4
+            },
+            {
+                name: "Coffee Dog",
+                image: "Coffee.png",
+                description: "Blublublublublublublublub...",
+                rarity: 3
+            },
+            {
+                name: "Thumbs Up Dog",
+                image: "Good.png",
+                description: "Everthing will be OK",
+                rarity: 3
+            },
+            {
+                name: "Homeless Dog",
+                image: "Homeless dog.png",
+                description: "manifesting more money",
+                rarity: 4
+            },
+            {
+                name: "Love Dog",
+                image: "Love.png",
+                description: "awww you love us",
+                rarity: 5
+            },
+            {
+                name: "Sad Dog",
+                image: "Rain.png",
+                description: "pov: a mid korean man stole your umbrella",
+                rarity: 4
+            }
+        ];
+
+        const titleScreen = document.getElementById('title-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        // Transitions
+        function startGame() {
+            titleScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+        }
+
+        function pullCharacter() {
+            // Pick a random character
+            const randomIndex = Math.floor(Math.random() * characters.length);
+            const char = characters[randomIndex];
+
+            // Update result screen UI
+            document.getElementById('char-img').src = char.image;
+            document.getElementById('char-name').innerText = char.name;
+            document.getElementById('char-desc').innerText = char.description;
+            
+            // Generate star icons
+            document.getElementById('char-rarity').innerHTML = '⭐'.repeat(char.rarity);
+
+            // Show result
+            resultScreen.classList.remove('hidden');
+        }
+
+        function closeResult() {
+            resultScreen.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
